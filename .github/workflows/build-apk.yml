@@ -23,71 +23,13 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Unzip Patch and Build APK v2
+      - name: Unzip Build Jamal AI v3
         run: |
           unzip -o "JamalAI_Android_CloudBuild*.zip" -d project
           cd project/JamalAI
 
-          sed -i 's/versionCode = 1/versionCode = 2/' app/build.gradle.kts
-          sed -i 's/versionName = "1.0"/versionName = "2.0"/' app/build.gradle.kts
-
-          mkdir -p app/src/main/res/mipmap-anydpi-v26
-
-          cat << 'EOF' > app/src/main/res/drawable/ic_jamal_fg.xml
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              xmlns:aapt="http://schemas.android.com/aapt"
-              android:width="108dp"
-              android:height="108dp"
-              android:viewportWidth="108"
-              android:viewportHeight="108">
-              <path
-                  android:pathData="M54,24 A30,30 0 1,0 54,84 A30,30 0 1,0 54,24 Z"
-                  android:strokeWidth="3.5"
-                  android:fillColor="#00000000">
-                  <aapt:attr name="android:strokeColor">
-                      <gradient android:startX="24" android:startY="24" android:endX="84" android:endY="84" android:type="linear">
-                          <item android:offset="0" android:color="#22D3EE" />
-                          <item android:offset="0.5" android:color="#3B82F6" />
-                          <item android:offset="1" android:color="#A855F7" />
-                      </gradient>
-                  </aapt:attr>
-              </path>
-              <path
-                  android:pathData="M24,54 Q32,42 38,54 T50,54 T62,54 T74,54 T84,54"
-                  android:strokeWidth="2.4"
-                  android:strokeColor="#67E8F9"
-                  android:fillColor="#00000000" />
-              <path
-                  android:pathData="M49,38 L62,38 L62,60 C62,67 56,71 49,71 C43,71 39,67 39,62 L45,62 C45,64 47,65 49,65 C52,65 55,63 55,59 L55,44 L49,44 Z">
-                  <aapt:attr name="android:fillColor">
-                      <gradient android:startX="39" android:startY="38" android:endX="62" android:endY="71" android:type="linear">
-                          <item android:offset="0" android:color="#67E8F9" />
-                          <item android:offset="1" android:color="#C084FC" />
-                      </gradient>
-                  </aapt:attr>
-              </path>
-          </vector>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/ic_jamal_bg" />
-              <foreground android:drawable="@drawable/ic_jamal_fg" />
-          </adaptive-icon>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/ic_jamal_bg" />
-              <foreground android:drawable="@drawable/ic_jamal_fg" />
-          </adaptive-icon>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/values/colors.xml
-          <resources>
-              <color name="ic_jamal_bg">#090D16</color>
-          </resources>
-          EOF
+          sed -i 's/versionCode = 1/versionCode = 3/' app/build.gradle.kts
+          sed -i 's/versionName = "1.0"/versionName = "3.0"/' app/build.gradle.kts
 
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
@@ -96,6 +38,7 @@ jobs:
               <uses-permission android:name="android.permission.CALL_PHONE" />
               <uses-permission android:name="android.permission.READ_CONTACTS" />
               <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
               <uses-feature android:name="android.hardware.telephony" android:required="false" />
               <queries>
                   <package android:name="com.google.android.youtube" />
@@ -112,12 +55,16 @@ jobs:
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
+                      android:launchMode="singleTop"
                       android:screenOrientation="portrait">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
                   </activity>
+                  <service
+                      android:name=".FloatingOverlayService"
+                      android:exported="false" />
                   <service
                       android:name=".JamalAccessibilityService"
                       android:exported="true"
@@ -152,16 +99,15 @@ jobs:
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
                   android:orientation="vertical"
-                  android:padding="20dp"
+                  android:padding="18dp"
                   android:gravity="center_horizontal">
                   <TextView
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:text="Jamal AI"
-                      android:textSize="28sp"
+                      android:text="Jamal AI v3"
+                      android:textSize="26sp"
                       android:textStyle="bold"
-                      android:textColor="#FFFFFF"
-                      android:layout_marginTop="8dp" />
+                      android:textColor="#FFFFFF" />
                   <TextView
                       android:id="@+id/tvStatus"
                       android:layout_width="wrap_content"
@@ -169,12 +115,12 @@ jobs:
                       android:text="Ready • Tap mic &amp; speak"
                       android:textSize="13sp"
                       android:textColor="#34D399"
-                      android:layout_marginTop="4dp" />
+                      android:layout_marginTop="2dp" />
                   <Button
                       android:id="@+id/btnMic"
-                      android:layout_width="132dp"
-                      android:layout_height="132dp"
-                      android:layout_marginTop="20dp"
+                      android:layout_width="124dp"
+                      android:layout_height="124dp"
+                      android:layout_marginTop="14dp"
                       android:background="@drawable/orb_bg"
                       android:text="BOLIYE"
                       android:textColor="#FFFFFF"
@@ -184,18 +130,32 @@ jobs:
                       android:id="@+id/tvTranscript"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
-                      android:layout_marginTop="16dp"
-                      android:padding="14dp"
+                      android:layout_marginTop="14dp"
+                      android:padding="12dp"
                       android:background="#111827"
-                      android:text="Jamal: Salaam! Hindi ya English mein bolein — 'YouTube kholo', 'Scroll down', 'Play pause', ya 'Call lagao'."
+                      android:text="Jamal: Salaam boss! Hindi ya English mein bolein ya koi bhi sawal poochein."
                       android:textColor="#E2E8F0"
-                      android:textSize="14sp"
+                      android:textSize="13sp"
                       android:minLines="3" />
+                  <Switch
+                      android:id="@+id/switchAutoListen"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="12dp"
+                      android:text="Continuous Auto-Listen (Baar-baar tap na ho)"
+                      android:textColor="#F8FAFC" />
+                  <Switch
+                      android:id="@+id/switchLangEn"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="6dp"
+                      android:text="English Contact Mode (ON = en-IN, OFF = hi-IN)"
+                      android:textColor="#F8FAFC" />
                   <Switch
                       android:id="@+id/switchWaVoice"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
-                      android:layout_marginTop="14dp"
+                      android:layout_marginTop="6dp"
                       android:text="WhatsApp Voice Read ON/OFF"
                       android:textColor="#F8FAFC"
                       android:checked="true" />
@@ -203,30 +163,47 @@ jobs:
                       android:id="@+id/switchAutoReply"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
-                      android:layout_marginTop="8dp"
+                      android:layout_marginTop="6dp"
                       android:text="WhatsApp Auto-Reply ON/OFF"
                       android:textColor="#F8FAFC"
                       android:checked="true" />
-                  <Button
-                      android:id="@+id/btnStopVoice"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="10dp"
-                      android:text="Stop Voice (Chup Karao)"
-                      android:backgroundTint="#E11D48"
-                      android:textColor="#FFFFFF"
-                      android:textSize="12sp" />
                   <LinearLayout
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
                       android:orientation="horizontal"
-                      android:layout_marginTop="12dp">
+                      android:layout_marginTop="10dp">
+                      <Button
+                          android:id="@+id/btnOverlay"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:layout_marginEnd="5dp"
+                          android:backgroundTint="#0EA5E9"
+                          android:text="Floating Bar"
+                          android:textColor="#FFFFFF"
+                          android:textSize="12sp" />
+                      <Button
+                          android:id="@+id/btnStopVoice"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:layout_marginStart="5dp"
+                          android:backgroundTint="#E11D48"
+                          android:text="Stop Voice"
+                          android:textColor="#FFFFFF"
+                          android:textSize="12sp" />
+                  </LinearLayout>
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="horizontal"
+                      android:layout_marginTop="8dp">
                       <Button
                           android:id="@+id/btnAccessibility"
                           android:layout_width="0dp"
                           android:layout_height="wrap_content"
                           android:layout_weight="1"
-                          android:layout_marginEnd="6dp"
+                          android:layout_marginEnd="5dp"
                           android:text="Accessibility"
                           android:textSize="12sp" />
                       <Button
@@ -234,265 +211,175 @@ jobs:
                           android:layout_width="0dp"
                           android:layout_height="wrap_content"
                           android:layout_weight="1"
-                          android:layout_marginStart="6dp"
+                          android:layout_marginStart="5dp"
                           android:text="WA Access"
-                          android:textSize="12sp" />
-                  </LinearLayout>
-                  <LinearLayout
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:orientation="horizontal"
-                      android:layout_marginTop="10dp">
-                      <Button
-                          android:id="@+id/btnYtPlayPause"
-                          android:layout_width="0dp"
-                          android:layout_height="wrap_content"
-                          android:layout_weight="1"
-                          android:layout_marginEnd="4dp"
-                          android:text="Play/Pause"
-                          android:textSize="12sp" />
-                      <Button
-                          android:id="@+id/btnYtScroll"
-                          android:layout_width="0dp"
-                          android:layout_height="wrap_content"
-                          android:layout_weight="1"
-                          android:layout_marginStart="4dp"
-                          android:text="Scroll Next"
                           android:textSize="12sp" />
                   </LinearLayout>
                   <EditText
                       android:id="@+id/etCommand"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
-                      android:layout_marginTop="14dp"
-                      android:hint="Ya command type karein (e.g. youtube / call 9876543210)"
+                      android:layout_marginTop="12dp"
+                      android:hint="Command ya sawal type karein..."
                       android:textColor="#FFFFFF"
                       android:textColorHint="#64748B"
                       android:background="#1E293B"
-                      android:padding="12dp"
+                      android:padding="11dp"
                       android:textSize="13sp" />
                   <Button
                       android:id="@+id/btnSendCommand"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
+                      android:layout_marginTop="6dp"
+                      android:text="Run / Ask Jamal" />
+                  <EditText
+                      android:id="@+id/etWaReply"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="12dp"
+                      android:hint="Custom WhatsApp auto-reply text..."
+                      android:textColor="#FFFFFF"
+                      android:textColorHint="#64748B"
+                      android:background="#1E293B"
+                      android:padding="10dp"
+                      android:textSize="12sp" />
+                  <EditText
+                      android:id="@+id/etGeminiKey"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
                       android:layout_marginTop="8dp"
-                      android:text="Run Command" />
+                      android:hint="Gemini API Key (optional, smart AI chat ke liye)"
+                      android:textColor="#FFFFFF"
+                      android:textColorHint="#64748B"
+                      android:background="#1E293B"
+                      android:padding="10dp"
+                      android:textSize="12sp"
+                      android:inputType="textPassword" />
+                  <Button
+                      android:id="@+id/btnSaveSettings"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="6dp"
+                      android:text="Save Reply &amp; API Key"
+                      android:textSize="12sp" />
               </LinearLayout>
           </ScrollView>
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/jamal/aiagent/MainActivity.kt
+          cat << 'EOF' > app/src/main/java/com/jamal/aiagent/JamalAccessibilityService.kt
           package com.jamal.aiagent
 
-          import android.Manifest
+          import android.accessibilityservice.AccessibilityService
+          import android.accessibilityservice.GestureDescription
+          import android.graphics.Path
+          import android.view.accessibility.AccessibilityEvent
+
+          class JamalAccessibilityService : AccessibilityService() {
+              companion object { var instance: JamalAccessibilityService? = null }
+              override fun onServiceConnected() { super.onServiceConnected(); instance = this }
+              override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
+              override fun onInterrupt() {}
+              override fun onDestroy() { super.onDestroy(); instance = null }
+
+              fun scrollDown() {
+                  val d = resources.displayMetrics
+                  swipe(d.widthPixels / 2f, d.heightPixels * 0.78f, d.widthPixels / 2f, d.heightPixels * 0.20f)
+              }
+              fun scrollUp() {
+                  val d = resources.displayMetrics
+                  swipe(d.widthPixels / 2f, d.heightPixels * 0.24f, d.widthPixels / 2f, d.heightPixels * 0.78f)
+              }
+              fun goBack() = performGlobalAction(GLOBAL_ACTION_BACK)
+              fun goHome() = performGlobalAction(GLOBAL_ACTION_HOME)
+              fun openRecents() = performGlobalAction(GLOBAL_ACTION_RECENTS)
+
+              private fun swipe(x1: Float, y1: Float, x2: Float, y2: Float) {
+                  val p = Path().apply { moveTo(x1, y1); lineTo(x2, y2) }
+                  dispatchGesture(GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(p, 0, 220)).build(), null, null)
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/jamal/aiagent/FloatingOverlayService.kt
+          package com.jamal.aiagent
+
+          import android.app.Service
           import android.content.Context
           import android.content.Intent
-          import android.content.pm.PackageManager
+          import android.graphics.Color
+          import android.graphics.PixelFormat
           import android.media.AudioManager
-          import android.net.Uri
-          import android.os.Bundle
-          import android.provider.ContactsContract
-          import android.provider.Settings
-          import android.speech.RecognitionListener
-          import android.speech.RecognizerIntent
-          import android.speech.SpeechRecognizer
-          import android.speech.tts.TextToSpeech
+          import android.os.Build
+          import android.os.IBinder
+          import android.view.Gravity
           import android.view.KeyEvent
-          import android.widget.*
-          import androidx.appcompat.app.AppCompatActivity
-          import androidx.core.app.ActivityCompat
-          import androidx.core.content.ContextCompat
-          import java.util.Locale
+          import android.view.WindowManager
+          import android.widget.Button
+          import android.widget.LinearLayout
 
-          class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
-              private lateinit var tvStatus: TextView
-              private lateinit var tvTranscript: TextView
-              private lateinit var etCommand: EditText
-              private var tts: TextToSpeech? = null
-              private var sr: SpeechRecognizer? = null
+          class FloatingOverlayService : Service() {
+              private var wm: WindowManager? = null
+              private var overlayView: LinearLayout? = null
 
-              override fun onCreate(savedInstanceState: Bundle?) {
-                  super.onCreate(savedInstanceState)
-                  setContentView(R.layout.activity_main)
+              override fun onBind(intent: Intent?): IBinder? = null
 
-                  tvStatus = findViewById(R.id.tvStatus)
-                  tvTranscript = findViewById(R.id.tvTranscript)
-                  etCommand = findViewById(R.id.etCommand)
-                  val swVoice = findViewById<Switch>(R.id.switchWaVoice)
-                  val swReply = findViewById<Switch>(R.id.switchAutoReply)
-
-                  tts = TextToSpeech(this, this)
-                  requestAppPermissions()
-                  setupSpeechRecognizer()
-
-                  val prefs = getSharedPreferences("jamal_prefs", MODE_PRIVATE)
-                  swVoice.isChecked = prefs.getBoolean("wa_voice_read", true)
-                  swVoice.setOnCheckedChangeListener { _, isChecked ->
-                      prefs.edit().putBoolean("wa_voice_read", isChecked).apply()
-                      if (!isChecked) tts?.stop()
-                      tvStatus.text = if (isChecked) "WA Voice Read ON" else "WA Voice Read OFF"
+              override fun onCreate() {
+                  super.onCreate()
+                  wm = getSystemService(WINDOW_SERVICE) as WindowManager
+                  val panel = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      setBackgroundColor(Color.parseColor("#DD090D16"))
+                      setPadding(10, 12, 10, 12)
                   }
-
-                  swReply.isChecked = prefs.getBoolean("auto_reply", true)
-                  swReply.setOnCheckedChangeListener { _, isChecked ->
-                      prefs.edit().putBoolean("auto_reply", isChecked).apply()
-                      tvStatus.text = if (isChecked) "WA Auto-Reply ON" else "WA Auto-Reply OFF"
-                  }
-
-                  findViewById<Button>(R.id.btnStopVoice).setOnClickListener {
-                      tts?.stop()
-                      tvStatus.text = "Voice Stopped"
-                  }
-                  findViewById<Button>(R.id.btnMic).setOnClickListener { startListening() }
-                  findViewById<Button>(R.id.btnAccessibility).setOnClickListener {
-                      startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                  }
-                  findViewById<Button>(R.id.btnNotifications).setOnClickListener {
-                      startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                  }
-                  findViewById<Button>(R.id.btnYtPlayPause).setOnClickListener { toggleMediaPlayPause() }
-                  findViewById<Button>(R.id.btnYtScroll).setOnClickListener { scrollYouTube("down") }
-                  findViewById<Button>(R.id.btnSendCommand).setOnClickListener {
-                      val txt = etCommand.text.toString().trim()
-                      if (txt.isNotEmpty()) { handleCommand(txt); etCommand.text.clear() }
-                  }
-              }
-
-              private fun requestAppPermissions() {
-                  val needed = listOf(
-                      Manifest.permission.RECORD_AUDIO,
-                      Manifest.permission.CALL_PHONE,
-                      Manifest.permission.READ_CONTACTS
-                  ).filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
-                  if (needed.isNotEmpty()) ActivityCompat.requestPermissions(this, needed.toTypedArray(), 101)
-              }
-
-              private fun setupSpeechRecognizer() {
-                  if (!SpeechRecognizer.isRecognitionAvailable(this)) return
-                  sr = SpeechRecognizer.createSpeechRecognizer(this)
-                  sr?.setRecognitionListener(object : RecognitionListener {
-                      override fun onReadyForSpeech(p: Bundle?) { tvStatus.text = "Listening..." }
-                      override fun onBeginningOfSpeech() {}
-                      override fun onRmsChanged(v: Float) {}
-                      override fun onBufferReceived(b: ByteArray?) {}
-                      override fun onEndOfSpeech() { tvStatus.text = "Processing..." }
-                      override fun onError(e: Int) { tvStatus.text = "Ready • Tap mic again" }
-                      override fun onResults(r: Bundle?) {
-                          r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let { handleCommand(it) }
-                          tvStatus.text = "Ready"
+                  fun miniBtn(label: String, bg: String, onClick: () -> Unit): Button {
+                      return Button(this).apply {
+                          text = label
+                          textSize = 14f
+                          setTextColor(Color.WHITE)
+                          setBackgroundColor(Color.parseColor(bg))
+                          val lp = LinearLayout.LayoutParams(120, 100).apply { setMargins(0, 4, 0, 4) }
+                          layoutParams = lp
+                          setOnClickListener { onClick() }
                       }
-                      override fun onPartialResults(p: Bundle?) {}
-                      override fun onEvent(t: Int, p: Bundle?) {}
+                  }
+                  panel.addView(miniBtn("▲", "#1E293B") { JamalAccessibilityService.instance?.scrollUp() })
+                  panel.addView(miniBtn("▼", "#0EA5E9") { JamalAccessibilityService.instance?.scrollDown() })
+                  panel.addView(miniBtn("⏯", "#7C3AED") {
+                      val a = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                      a.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
+                      a.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
                   })
-              }
-
-              private fun startListening() {
-                  val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                      putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                      putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
-                  }
-                  sr?.startListening(i)
-              }
-
-              private fun handleCommand(raw: String) {
-                  val l = raw.lowercase(Locale.getDefault())
-                  tvTranscript.text = "You: $raw"
-
-                  val isCall = listOf("call", "phone", "dial", "कॉल", "फोन", "फ़ोन", "लगा").any { l.contains(it) }
-                  val isDown = listOf("scroll down", "next", "niche", "नीचे", "स्क्रॉल", "अगला", "आगे").any { l.contains(it) }
-                  val isUp = listOf("scroll up", "previous", "upar", "ऊपर", "पिछला", "पीछे").any { l.contains(it) }
-                  val isMedia = listOf("play", "pause", "ruko", "stop", "प्ले", "पॉज", "पॉज़", "रुको", "रोको", "बंद", "चलाओ").any { l.contains(it) }
-                  val isYt = listOf("youtube", "you tube", "यूट्यूब", "यू ट्यूब").any { l.contains(it) }
-                  val isWa = listOf("whatsapp", "whats app", "व्हाट्सएप", "वाट्सएप", "मैसेज").any { l.contains(it) }
-
-                  when {
-                      isCall -> {
-                          val num = Regex("""\+?\d[\d\s-]{6,}""").find(raw)?.value?.replace(" ", "")
-                          if (num != null) {
-                              placeCall(num)
-                              reply("Calling $num...")
-                          } else {
-                              val found = findContactNumber(raw)
-                              if (found != null) {
-                                  placeCall(found.second)
-                                  reply("Calling ${found.first}...")
-                              } else {
-                                  startActivity(Intent(Intent.ACTION_DIAL))
-                                  reply("Dialer khol diya hai. Contact ka naam ya number bolein.")
-                              }
-                          }
+                  panel.addView(miniBtn("🎤", "#10B981") {
+                      val i = Intent(this, MainActivity::class.java).apply {
+                          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                          putExtra("auto_listen", true)
                       }
-                      isDown -> scrollYouTube("down")
-                      isUp -> scrollYouTube("up")
-                      isMedia -> toggleMediaPlayPause()
-                      isYt -> {
-                          val yt = packageManager.getLaunchIntentForPackage("com.google.android.youtube")
-                          if (yt != null) startActivity(yt)
-                          else startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com")))
-                          reply("YouTube open kar diya.")
-                      }
-                      isWa -> {
-                          val wa = packageManager.getLaunchIntentForPackage("com.whatsapp")
-                              ?: packageManager.getLaunchIntentForPackage("com.whatsapp.w4b")
-                          if (wa != null) {
-                              startActivity(wa)
-                              reply("WhatsApp open kar diya.")
-                          } else {
-                              reply("WhatsApp app nahi mila.")
-                          }
-                      }
-                      else -> reply("Haan boss! Bolein: 'YouTube kholo', 'Scroll down', 'Play pause', ya 'Call lagao'.")
+                      startActivity(i)
+                  })
+                  panel.addView(miniBtn("✕", "#E11D48") { stopSelf() })
+
+                  val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                      WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                  else WindowManager.LayoutParams.TYPE_PHONE
+
+                  val params = WindowManager.LayoutParams(
+                      WindowManager.LayoutParams.WRAP_CONTENT,
+                      WindowManager.LayoutParams.WRAP_CONTENT,
+                      type,
+                      WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                      PixelFormat.TRANSLUCENT
+                  ).apply {
+                      gravity = Gravity.END or Gravity.CENTER_VERTICAL
+                      x = 12
                   }
+                  overlayView = panel
+                  wm?.addView(overlayView, params)
               }
 
-              private fun scrollYouTube(direction: String) {
-                  val s = JamalAccessibilityService.instance
-                  if (s != null) {
-                      if (direction == "down") s.scrollDown() else s.scrollUp()
-                      reply(if (direction == "down") "Neeche scroll kar diya." else "Upar scroll kar diya.")
-                  } else {
-                      reply("Pehle Accessibility ON karein.")
-                  }
+              override fun onDestroy() {
+                  overlayView?.let { wm?.removeView(it) }
+                  super.onDestroy()
               }
-
-              private fun toggleMediaPlayPause() {
-                  val a = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-                  a.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
-                  a.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
-                  reply("Play pause kar diya.")
-              }
-
-              private fun placeCall(number: String) {
-                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
-                      startActivity(Intent(Intent.ACTION_CALL, Uri.parse("tel:$number")))
-                  } else {
-                      Toast.makeText(this, "Call permission allow karein", Toast.LENGTH_SHORT).show()
-                  }
-              }
-
-              private fun findContactNumber(command: String): Pair<String, String>? {
-                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return null
-                  val lc = command.lowercase(Locale.getDefault())
-                  contentResolver.query(
-                      ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-                      arrayOf(
-                          ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
-                          ContactsContract.CommonDataKinds.Phone.NUMBER
-                      ), null, null, null
-                  )?.use { c ->
-                      while (c.moveToNext()) {
-                          val n = c.getString(0) ?: continue
-                          val p = c.getString(1) ?: continue
-                          if (lc.contains(n.lowercase(Locale.getDefault()))) return Pair(n, p)
-                      }
-                  }
-                  return null
-              }
-
-              private fun reply(m: String) { tvTranscript.text = "${tvTranscript.text}\nJamal: $m"; speak(m) }
-              private fun speak(t: String) { tts?.speak(t, TextToSpeech.QUEUE_FLUSH, null, "jamal_tts") }
-              override fun onInit(s: Int) { if (s == TextToSpeech.SUCCESS) tts?.language = Locale("hi", "IN") }
-              override fun onDestroy() { tts?.stop(); tts?.shutdown(); sr?.destroy(); super.onDestroy() }
           }
           EOF
 
@@ -510,27 +397,30 @@ jobs:
 
           class JamalNotificationListener : NotificationListenerService(), TextToSpeech.OnInitListener {
               private var tts: TextToSpeech? = null
-
               override fun onCreate() { super.onCreate(); tts = TextToSpeech(this, this) }
-              override fun onInit(s: Int) { if (s == TextToSpeech.SUCCESS) tts?.language = Locale("hi", "IN") }
-
+              override fun onInit(s: Int) {
+                  if (s == TextToSpeech.SUCCESS) {
+                      tts?.language = Locale("hi", "IN")
+                      tts?.setPitch(0.88f)
+                      tts?.setSpeechRate(0.96f)
+                      tts?.voices?.firstOrNull { v ->
+                          val n = v.name.lowercase(Locale.getDefault())
+                          v.locale.language == "hi" && (n.contains("male") || n.contains("hid") || n.contains("hie"))
+                      }?.let { tts?.voice = it }
+                  }
+              }
               override fun onNotificationPosted(sbn: StatusBarNotification) {
                   val pkg = sbn.packageName
                   if (pkg != "com.whatsapp" && pkg != "com.whatsapp.w4b") return
-
                   val e = sbn.notification.extras ?: return
                   val sender = e.getString(Notification.EXTRA_TITLE) ?: return
                   val text = e.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: return
-
                   val prefs = getSharedPreferences("jamal_prefs", MODE_PRIVATE)
-
                   if (prefs.getBoolean("wa_voice_read", true)) {
                       tts?.speak("$sender ka WhatsApp message: $text", TextToSpeech.QUEUE_ADD, null, "wa_${System.currentTimeMillis()}")
                   }
-
                   if (!prefs.getBoolean("auto_reply", true)) return
-
-                  val replyText = "Hey! Jamal AI hoon, aapka message mil gaya. Abhi free hoke reply karta hoon."
+                  val replyText = prefs.getString("custom_reply", "Hey! Jamal AI hoon, aapka message mil gaya. Abhi free hoke reply karta hoon.") ?: return
                   sbn.notification.actions?.forEach { action ->
                       val ri = action.remoteInputs ?: return@forEach
                       val i = Intent(); val b = Bundle()
@@ -539,19 +429,333 @@ jobs:
                       try { action.actionIntent.send(this, 0, i) } catch (_: Exception) {}
                   }
               }
-
               override fun onDestroy() { tts?.stop(); tts?.shutdown(); super.onDestroy() }
           }
           EOF
+
+          cat << 'EOF' > app/src/main/java/com/jamal/aiagent/MainActivity.kt
+          package com.jamal.aiagent
+
+          import android.Manifest
+          import android.content.Context
+          import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.media.AudioManager
+          import android.net.Uri
+          import android.os.Bundle
+          import android.os.Handler
+          import android.os.Looper
+          import android.provider.ContactsContract
+          import android.provider.Settings
+          import android.speech.RecognitionListener
+          import android.speech.RecognizerIntent
+          import android.speech.SpeechRecognizer
+          import android.speech.tts.TextToSpeech
+          import android.speech.tts.UtteranceProgressListener
+          import android.view.KeyEvent
+          import android.widget.*
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.app.ActivityCompat
+          import androidx.core.content.ContextCompat
+          import org.json.JSONArray
+          import org.json.JSONObject
+          import java.net.HttpURLConnection
+          import java.net.URL
+          import java.util.Locale
+
+          class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
+              private lateinit var tvStatus: TextView
+              private lateinit var tvTranscript: TextView
+              private lateinit var etCommand: EditText
+              private lateinit var etWaReply: EditText
+              private lateinit var etGeminiKey: EditText
+              private var tts: TextToSpeech? = null
+              private var sr: SpeechRecognizer? = null
+              private var autoListen = false
+              private var useEnglishMic = false
+              private val handler = Handler(Looper.getMainLooper())
+
+              private val hindiAlias = mapOf(
+                  "मम्मी" to "mom", "मां" to "mom", "अम्मी" to "ammi",
+                  "पापा" to "dad", "पिता" to "dad", "अब्बू" to "abbu",
+                  "भाई" to "bhai", "भैया" to "bhai", "दोस्त" to "friend",
+                  "अमन" to "aman", "राहुल" to "rahul", "प्रिया" to "priya",
+                  "ऑफिस" to "office", "जमाल" to "jamal"
+              )
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+
+                  tvStatus = findViewById(R.id.tvStatus)
+                  tvTranscript = findViewById(R.id.tvTranscript)
+                  etCommand = findViewById(R.id.etCommand)
+                  etWaReply = findViewById(R.id.etWaReply)
+                  etGeminiKey = findViewById(R.id.etGeminiKey)
+
+                  val swAuto = findViewById<Switch>(R.id.switchAutoListen)
+                  val swLang = findViewById<Switch>(R.id.switchLangEn)
+                  val swVoice = findViewById<Switch>(R.id.switchWaVoice)
+                  val swReply = findViewById<Switch>(R.id.switchAutoReply)
+
+                  val prefs = getSharedPreferences("jamal_prefs", MODE_PRIVATE)
+                  autoListen = prefs.getBoolean("auto_listen", false)
+                  useEnglishMic = prefs.getBoolean("use_en_mic", false)
+                  swAuto.isChecked = autoListen
+                  swLang.isChecked = useEnglishMic
+                  swVoice.isChecked = prefs.getBoolean("wa_voice_read", true)
+                  swReply.isChecked = prefs.getBoolean("auto_reply", true)
+                  etWaReply.setText(prefs.getString("custom_reply", "Hey! Jamal AI hoon, aapka message mil gaya. Abhi free hoke reply karta hoon."))
+                  etGeminiKey.setText(prefs.getString("gemini_key", ""))
+
+                  tts = TextToSpeech(this, this)
+                  requestAppPermissions()
+                  setupSpeechRecognizer()
+
+                  swAuto.setOnCheckedChangeListener { _, c ->
+                      autoListen = c
+                      prefs.edit().putBoolean("auto_listen", c).apply()
+                      if (c) startListening()
+                  }
+                  swLang.setOnCheckedChangeListener { _, c ->
+                      useEnglishMic = c
+                      prefs.edit().putBoolean("use_en_mic", c).apply()
+                      tvStatus.text = if (c) "Mic: English (en-IN)" else "Mic: Hindi (hi-IN)"
+                  }
+                  swVoice.setOnCheckedChangeListener { _, c ->
+                      prefs.edit().putBoolean("wa_voice_read", c).apply()
+                      if (!c) tts?.stop()
+                  }
+                  swReply.setOnCheckedChangeListener { _, c ->
+                      prefs.edit().putBoolean("auto_reply", c).apply()
+                  }
+
+                  findViewById<Button>(R.id.btnOverlay).setOnClickListener {
+                      if (!Settings.canDrawOverlays(this)) {
+                          startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                      } else {
+                          startService(Intent(this, FloatingOverlayService::class.java))
+                          tvStatus.text = "Floating Bar ON!"
+                      }
+                  }
+                  findViewById<Button>(R.id.btnStopVoice).setOnClickListener {
+                      tts?.stop()
+                      tvStatus.text = "Voice Stopped"
+                  }
+                  findViewById<Button>(R.id.btnMic).setOnClickListener { startListening() }
+                  findViewById<Button>(R.id.btnAccessibility).setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                  findViewById<Button>(R.id.btnNotifications).setOnClickListener { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                  findViewById<Button>(R.id.btnSendCommand).setOnClickListener {
+                      val t = etCommand.text.toString().trim()
+                      if (t.isNotEmpty()) { handleCommand(t); etCommand.text.clear() }
+                  }
+                  findViewById<Button>(R.id.btnSaveSettings).setOnClickListener {
+                      prefs.edit()
+                          .putString("custom_reply", etWaReply.text.toString().trim())
+                          .putString("gemini_key", etGeminiKey.text.toString().trim())
+                          .apply()
+                      Toast.makeText(this, "Settings Saved!", Toast.LENGTH_SHORT).show()
+                  }
+
+                  if (intent.getBooleanExtra("auto_listen", false)) handler.postDelayed({ startListening() }, 400)
+              }
+
+              override fun onNewIntent(intent: Intent) {
+                  super.onNewIntent(intent)
+                  if (intent.getBooleanExtra("auto_listen", false)) handler.postDelayed({ startListening() }, 400)
+              }
+
+              private fun requestAppPermissions() {
+                  val needed = listOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.CALL_PHONE, Manifest.permission.READ_CONTACTS)
+                      .filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
+                  if (needed.isNotEmpty()) ActivityCompat.requestPermissions(this, needed.toTypedArray(), 101)
+              }
+
+              private fun setupSpeechRecognizer() {
+                  if (!SpeechRecognizer.isRecognitionAvailable(this)) return
+                  sr = SpeechRecognizer.createSpeechRecognizer(this)
+                  sr?.setRecognitionListener(object : RecognitionListener {
+                      override fun onReadyForSpeech(p: Bundle?) { tvStatus.text = "Listening..." }
+                      override fun onBeginningOfSpeech() {}
+                      override fun onRmsChanged(v: Float) {}
+                      override fun onBufferReceived(b: ByteArray?) {}
+                      override fun onEndOfSpeech() { tvStatus.text = "Processing..." }
+                      override fun onError(e: Int) {
+                          tvStatus.text = "Ready"
+                          if (autoListen) handler.postDelayed({ startListening() }, 1200)
+                      }
+                      override fun onResults(r: Bundle?) {
+                          val txt = r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                          if (!txt.isNullOrBlank()) handleCommand(txt)
+                      }
+                      override fun onPartialResults(p: Bundle?) {}
+                      override fun onEvent(t: Int, p: Bundle?) {}
+                  })
+              }
+
+              private fun startListening() {
+                  val lang = if (useEnglishMic) "en-IN" else "hi-IN"
+                  val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                      putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                      putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+                  }
+                  try { sr?.startListening(i) } catch (_: Exception) {}
+              }
+
+              private fun handleCommand(raw: String) {
+                  var normalized = raw.lowercase(Locale.getDefault())
+                  hindiAlias.forEach { (hi, en) -> normalized = normalized.replace(hi, en) }
+                  tvTranscript.text = "You: $raw"
+
+                  val a = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                  when {
+                      listOf("call", "phone", "dial", "कॉल", "फोन", "फ़ोन", "लगा").any { normalized.contains(it) } -> {
+                          val num = Regex("""\+?\d[\d\s-]{6,}""").find(raw)?.value?.replace(" ", "")
+                          if (num != null) { placeCall(num); reply("Calling $num") }
+                          else {
+                              val c = findContactNumber(normalized)
+                              if (c != null) { placeCall(c.second); reply("Calling ${c.first}") }
+                              else { startActivity(Intent(Intent.ACTION_DIAL)); reply("Contact nahi mila. Dialer khol diya.") }
+                          }
+                      }
+                      listOf("scroll down", "next", "niche", "नीचे", "स्क्रॉल", "अगला").any { normalized.contains(it) } -> {
+                          JamalAccessibilityService.instance?.scrollDown() ?: reply("Pehle Accessibility ON karein.")
+                      }
+                      listOf("scroll up", "previous", "upar", "ऊपर", "पिछला").any { normalized.contains(it) } -> {
+                          JamalAccessibilityService.instance?.scrollUp() ?: reply("Pehle Accessibility ON karein.")
+                      }
+                      listOf("back", "पीछे", "वापस").any { normalized.contains(it) } -> {
+                          JamalAccessibilityService.instance?.goBack(); reply("Back kar diya.")
+                      }
+                      listOf("home", "होम").any { normalized.contains(it) } -> {
+                          JamalAccessibilityService.instance?.goHome(); reply("Home screen par aa gaye.")
+                      }
+                      listOf("recent", "रीसेंट").any { normalized.contains(it) } -> {
+                          JamalAccessibilityService.instance?.openRecents()
+                      }
+                      listOf("volume up", "awaaz badhao", "आवाज बढ़ाओ", "आवाज़ बढ़ाओ").any { normalized.contains(it) } -> {
+                          a.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
+                          reply("Volume badha diya.")
+                      }
+                      listOf("volume down", "awaaz kam", "आवाज कम", "आवाज़ कम").any { normalized.contains(it) } -> {
+                          a.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI)
+                          reply("Volume kam kar diya.")
+                      }
+                      listOf("play", "pause", "stop", "ruko", "प्ले", "पॉज", "पॉज़", "रुको", "रोको").any { normalized.contains(it) } -> {
+                          a.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
+                          a.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
+                          reply("Play pause kar diya.")
+                      }
+                      listOf("youtube", "यूट्यूब").any { normalized.contains(it) } -> {
+                          val yt = packageManager.getLaunchIntentForPackage("com.google.android.youtube")
+                          if (yt != null) startActivity(yt) else startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com")))
+                          reply("YouTube open kar diya.")
+                      }
+                      listOf("whatsapp", "व्हाट्सएप", "वाट्सएप").any { normalized.contains(it) } -> {
+                          val wa = packageManager.getLaunchIntentForPackage("com.whatsapp")
+                              ?: packageManager.getLaunchIntentForPackage("com.whatsapp.w4b")
+                          if (wa != null) { startActivity(wa); reply("WhatsApp open kar diya.") }
+                          else reply("WhatsApp nahi mila.")
+                      }
+                      else -> askGeminiOrFallback(raw)
+                  }
+              }
+
+              private fun askGeminiOrFallback(question: String) {
+                  val key = getSharedPreferences("jamal_prefs", MODE_PRIVATE).getString("gemini_key", "")?.trim() ?: ""
+                  if (key.isEmpty()) {
+                      reply("Haan boss! YouTube, WhatsApp, Call, Back, Home, Volume bol sakte hain. Smart AI chat ke liye neeche Gemini API key save karein.")
+                      return
+                  }
+                  tvStatus.text = "Thinking..."
+                  Thread {
+                      try {
+                          val url = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$key")
+                          val conn = url.openConnection() as HttpURLConnection
+                          conn.requestMethod = "POST"
+                          conn.setRequestProperty("Content-Type", "application/json")
+                          conn.doOutput = true
+                          val body = JSONObject().put("contents", JSONArray().put(
+                              JSONObject().put("parts", JSONArray().put(
+                                  JSONObject().put("text", "Tum Jamal ho, ek smart personal AI assistant jo short, friendly Hinglish mein jawab deta hai. Sawal: $question")
+                              ))
+                          ))
+                          conn.outputStream.use { it.write(body.toString().toByteArray()) }
+                          val resp = conn.inputStream.bufferedReader().readText()
+                          val ans = JSONObject(resp).getJSONArray("candidates").getJSONObject(0)
+                              .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text").trim()
+                          runOnUiThread { reply(ans) }
+                      } catch (e: Exception) {
+                          runOnUiThread { reply("API se jawab nahi aaya. Apni Gemini API key check karein.") }
+                      }
+                  }.start()
+              }
+
+              private fun placeCall(number: String) {
+                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED)
+                      startActivity(Intent(Intent.ACTION_CALL, Uri.parse("tel:$number")))
+                  else Toast.makeText(this, "Call permission allow karein", Toast.LENGTH_SHORT).show()
+              }
+
+              private fun findContactNumber(cmd: String): Pair<String, String>? {
+                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return null
+                  contentResolver.query(
+                      ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                      arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER),
+                      null, null, null
+                  )?.use { c ->
+                      while (c.moveToNext()) {
+                          val n = c.getString(0) ?: continue
+                          val p = c.getString(1) ?: continue
+                          val nl = n.lowercase(Locale.getDefault())
+                          val parts = nl.split(" ").filter { it.length >= 3 }
+                          if (cmd.contains(nl) || parts.any { cmd.contains(it) }) return Pair(n, p)
+                      }
+                  }
+                  return null
+              }
+
+              private fun reply(m: String) {
+                  tvTranscript.text = "${tvTranscript.text}\nJamal: $m"
+                  tvStatus.text = "Speaking..."
+                  tts?.speak(m, TextToSpeech.QUEUE_FLUSH, null, "jamal_tts")
+              }
+
+              override fun onInit(s: Int) {
+                  if (s == TextToSpeech.SUCCESS) {
+                      tts?.language = Locale("hi", "IN")
+                      tts?.setPitch(0.88f)
+                      tts?.setSpeechRate(0.96f)
+                      tts?.voices?.firstOrNull { v ->
+                          val n = v.name.lowercase(Locale.getDefault())
+                          v.locale.language == "hi" && (n.contains("male") || n.contains("hid") || n.contains("hie"))
+                      }?.let { tts?.voice = it }
+                      tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                          override fun onStart(id: String?) {}
+                          override fun onDone(id: String?) {
+                              runOnUiThread {
+                                  tvStatus.text = "Ready"
+                                  if (autoListen) handler.postDelayed({ startListening() }, 350)
+                              }
+                          }
+                          override fun onError(id: String?) {}
+                      })
+                  }
+              }
+
+              override fun onDestroy() { tts?.stop(); tts?.shutdown(); sr?.destroy(); super.onDestroy() }
+          }
+          EOF
+
           rm -rf app/src/main/res/mipmap-anydpi-v26
           mkdir -p app/src/main/res/mipmap-xxxhdpi
           cp ../../1798679816271.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           cp ../../1798679816271.png app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
-          
+
           gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: JamalAI-APK-v2
+          name: JamalAI-APK-v3
           path: project/JamalAI/app/build/outputs/apk/debug/app-debug.apk
