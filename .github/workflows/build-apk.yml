@@ -543,7 +543,11 @@ jobs:
               override fun onDestroy() { tts?.stop(); tts?.shutdown(); super.onDestroy() }
           }
           EOF
-
+          rm -rf app/src/main/res/mipmap-anydpi-v26
+          mkdir -p app/src/main/res/mipmap-xxxhdpi
+          cp ../../1798679816271.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          cp ../../1798679816271.png app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+          
           gradle assembleDebug
 
       - name: Upload APK
