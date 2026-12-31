@@ -23,14 +23,531 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Unzip and Build APK
+      - name: Unzip Patch and Build APK v2
         run: |
           unzip -o "JamalAI_Android_CloudBuild*.zip" -d project
           cd project/JamalAI
+
+          sed -i 's/versionCode = 1/versionCode = 2/' app/build.gradle.kts
+          sed -i 's/versionName = "1.0"/versionName = "2.0"/' app/build.gradle.kts
+
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_jamal_fg.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:aapt="http://schemas.android.com/aapt"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:pathData="M54,24 A30,30 0 1,0 54,84 A30,30 0 1,0 54,24 Z"
+                  android:strokeWidth="3.5"
+                  android:fillColor="#00000000">
+                  <aapt:attr name="android:strokeColor">
+                      <gradient android:startX="24" android:startY="24" android:endX="84" android:endY="84" android:type="linear">
+                          <item android:offset="0" android:color="#22D3EE" />
+                          <item android:offset="0.5" android:color="#3B82F6" />
+                          <item android:offset="1" android:color="#A855F7" />
+                      </gradient>
+                  </aapt:attr>
+              </path>
+              <path
+                  android:pathData="M24,54 Q32,42 38,54 T50,54 T62,54 T74,54 T84,54"
+                  android:strokeWidth="2.4"
+                  android:strokeColor="#67E8F9"
+                  android:fillColor="#00000000" />
+              <path
+                  android:pathData="M49,38 L62,38 L62,60 C62,67 56,71 49,71 C43,71 39,67 39,62 L45,62 C45,64 47,65 49,65 C52,65 55,63 55,59 L55,44 L49,44 Z">
+                  <aapt:attr name="android:fillColor">
+                      <gradient android:startX="39" android:startY="38" android:endX="62" android:endY="71" android:type="linear">
+                          <item android:offset="0" android:color="#67E8F9" />
+                          <item android:offset="1" android:color="#C084FC" />
+                      </gradient>
+                  </aapt:attr>
+              </path>
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_jamal_bg" />
+              <foreground android:drawable="@drawable/ic_jamal_fg" />
+          </adaptive-icon>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_jamal_bg" />
+              <foreground android:drawable="@drawable/ic_jamal_fg" />
+          </adaptive-icon>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/values/colors.xml
+          <resources>
+              <color name="ic_jamal_bg">#090D16</color>
+          </resources>
+          EOF
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.CALL_PHONE" />
+              <uses-permission android:name="android.permission.READ_CONTACTS" />
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-feature android:name="android.hardware.telephony" android:required="false" />
+              <queries>
+                  <package android:name="com.google.android.youtube" />
+                  <package android:name="com.whatsapp" />
+                  <package android:name="com.whatsapp.w4b" />
+              </queries>
+              <application
+                  android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher_round"
+                  android:label="Jamal AI"
+                  android:supportsRtl="true"
+                  android:theme="@style/Theme.JamalAI">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:screenOrientation="portrait">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+                  <service
+                      android:name=".JamalAccessibilityService"
+                      android:exported="true"
+                      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+                      <intent-filter>
+                          <action android:name="android.accessibilityservice.AccessibilityService" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.accessibilityservice"
+                          android:resource="@xml/accessibility_service_config" />
+                  </service>
+                  <service
+                      android:name=".JamalNotificationListener"
+                      android:exported="true"
+                      android:label="Jamal WhatsApp Reader"
+                      android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+                      <intent-filter>
+                          <action android:name="android.service.notification.NotificationListenerService" />
+                      </intent-filter>
+                  </service>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="#090D16">
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical"
+                  android:padding="20dp"
+                  android:gravity="center_horizontal">
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="Jamal AI"
+                      android:textSize="28sp"
+                      android:textStyle="bold"
+                      android:textColor="#FFFFFF"
+                      android:layout_marginTop="8dp" />
+                  <TextView
+                      android:id="@+id/tvStatus"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="Ready • Tap mic &amp; speak"
+                      android:textSize="13sp"
+                      android:textColor="#34D399"
+                      android:layout_marginTop="4dp" />
+                  <Button
+                      android:id="@+id/btnMic"
+                      android:layout_width="132dp"
+                      android:layout_height="132dp"
+                      android:layout_marginTop="20dp"
+                      android:background="@drawable/orb_bg"
+                      android:text="BOLIYE"
+                      android:textColor="#FFFFFF"
+                      android:textStyle="bold"
+                      android:textSize="15sp" />
+                  <TextView
+                      android:id="@+id/tvTranscript"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="16dp"
+                      android:padding="14dp"
+                      android:background="#111827"
+                      android:text="Jamal: Salaam! Hindi ya English mein bolein — 'YouTube kholo', 'Scroll down', 'Play pause', ya 'Call lagao'."
+                      android:textColor="#E2E8F0"
+                      android:textSize="14sp"
+                      android:minLines="3" />
+                  <Switch
+                      android:id="@+id/switchWaVoice"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="14dp"
+                      android:text="WhatsApp Voice Read ON/OFF"
+                      android:textColor="#F8FAFC"
+                      android:checked="true" />
+                  <Switch
+                      android:id="@+id/switchAutoReply"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="8dp"
+                      android:text="WhatsApp Auto-Reply ON/OFF"
+                      android:textColor="#F8FAFC"
+                      android:checked="true" />
+                  <Button
+                      android:id="@+id/btnStopVoice"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="10dp"
+                      android:text="Stop Voice (Chup Karao)"
+                      android:backgroundTint="#E11D48"
+                      android:textColor="#FFFFFF"
+                      android:textSize="12sp" />
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="horizontal"
+                      android:layout_marginTop="12dp">
+                      <Button
+                          android:id="@+id/btnAccessibility"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:layout_marginEnd="6dp"
+                          android:text="Accessibility"
+                          android:textSize="12sp" />
+                      <Button
+                          android:id="@+id/btnNotifications"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:layout_marginStart="6dp"
+                          android:text="WA Access"
+                          android:textSize="12sp" />
+                  </LinearLayout>
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="horizontal"
+                      android:layout_marginTop="10dp">
+                      <Button
+                          android:id="@+id/btnYtPlayPause"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:layout_marginEnd="4dp"
+                          android:text="Play/Pause"
+                          android:textSize="12sp" />
+                      <Button
+                          android:id="@+id/btnYtScroll"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:layout_marginStart="4dp"
+                          android:text="Scroll Next"
+                          android:textSize="12sp" />
+                  </LinearLayout>
+                  <EditText
+                      android:id="@+id/etCommand"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="14dp"
+                      android:hint="Ya command type karein (e.g. youtube / call 9876543210)"
+                      android:textColor="#FFFFFF"
+                      android:textColorHint="#64748B"
+                      android:background="#1E293B"
+                      android:padding="12dp"
+                      android:textSize="13sp" />
+                  <Button
+                      android:id="@+id/btnSendCommand"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="8dp"
+                      android:text="Run Command" />
+              </LinearLayout>
+          </ScrollView>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/jamal/aiagent/MainActivity.kt
+          package com.jamal.aiagent
+
+          import android.Manifest
+          import android.content.Context
+          import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.media.AudioManager
+          import android.net.Uri
+          import android.os.Bundle
+          import android.provider.ContactsContract
+          import android.provider.Settings
+          import android.speech.RecognitionListener
+          import android.speech.RecognizerIntent
+          import android.speech.SpeechRecognizer
+          import android.speech.tts.TextToSpeech
+          import android.view.KeyEvent
+          import android.widget.*
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.app.ActivityCompat
+          import androidx.core.content.ContextCompat
+          import java.util.Locale
+
+          class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
+              private lateinit var tvStatus: TextView
+              private lateinit var tvTranscript: TextView
+              private lateinit var etCommand: EditText
+              private var tts: TextToSpeech? = null
+              private var sr: SpeechRecognizer? = null
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+
+                  tvStatus = findViewById(R.id.tvStatus)
+                  tvTranscript = findViewById(R.id.tvTranscript)
+                  etCommand = findViewById(R.id.etCommand)
+                  val swVoice = findViewById<Switch>(R.id.switchWaVoice)
+                  val swReply = findViewById<Switch>(R.id.switchAutoReply)
+
+                  tts = TextToSpeech(this, this)
+                  requestAppPermissions()
+                  setupSpeechRecognizer()
+
+                  val prefs = getSharedPreferences("jamal_prefs", MODE_PRIVATE)
+                  swVoice.isChecked = prefs.getBoolean("wa_voice_read", true)
+                  swVoice.setOnCheckedChangeListener { _, isChecked ->
+                      prefs.edit().putBoolean("wa_voice_read", isChecked).apply()
+                      if (!isChecked) tts?.stop()
+                      tvStatus.text = if (isChecked) "WA Voice Read ON" else "WA Voice Read OFF"
+                  }
+
+                  swReply.isChecked = prefs.getBoolean("auto_reply", true)
+                  swReply.setOnCheckedChangeListener { _, isChecked ->
+                      prefs.edit().putBoolean("auto_reply", isChecked).apply()
+                      tvStatus.text = if (isChecked) "WA Auto-Reply ON" else "WA Auto-Reply OFF"
+                  }
+
+                  findViewById<Button>(R.id.btnStopVoice).setOnClickListener {
+                      tts?.stop()
+                      tvStatus.text = "Voice Stopped"
+                  }
+                  findViewById<Button>(R.id.btnMic).setOnClickListener { startListening() }
+                  findViewById<Button>(R.id.btnAccessibility).setOnClickListener {
+                      startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                  }
+                  findViewById<Button>(R.id.btnNotifications).setOnClickListener {
+                      startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                  }
+                  findViewById<Button>(R.id.btnYtPlayPause).setOnClickListener { toggleMediaPlayPause() }
+                  findViewById<Button>(R.id.btnYtScroll).setOnClickListener { scrollYouTube("down") }
+                  findViewById<Button>(R.id.btnSendCommand).setOnClickListener {
+                      val txt = etCommand.text.toString().trim()
+                      if (txt.isNotEmpty()) { handleCommand(txt); etCommand.text.clear() }
+                  }
+              }
+
+              private fun requestAppPermissions() {
+                  val needed = listOf(
+                      Manifest.permission.RECORD_AUDIO,
+                      Manifest.permission.CALL_PHONE,
+                      Manifest.permission.READ_CONTACTS
+                  ).filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
+                  if (needed.isNotEmpty()) ActivityCompat.requestPermissions(this, needed.toTypedArray(), 101)
+              }
+
+              private fun setupSpeechRecognizer() {
+                  if (!SpeechRecognizer.isRecognitionAvailable(this)) return
+                  sr = SpeechRecognizer.createSpeechRecognizer(this)
+                  sr?.setRecognitionListener(object : RecognitionListener {
+                      override fun onReadyForSpeech(p: Bundle?) { tvStatus.text = "Listening..." }
+                      override fun onBeginningOfSpeech() {}
+                      override fun onRmsChanged(v: Float) {}
+                      override fun onBufferReceived(b: ByteArray?) {}
+                      override fun onEndOfSpeech() { tvStatus.text = "Processing..." }
+                      override fun onError(e: Int) { tvStatus.text = "Ready • Tap mic again" }
+                      override fun onResults(r: Bundle?) {
+                          r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let { handleCommand(it) }
+                          tvStatus.text = "Ready"
+                      }
+                      override fun onPartialResults(p: Bundle?) {}
+                      override fun onEvent(t: Int, p: Bundle?) {}
+                  })
+              }
+
+              private fun startListening() {
+                  val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                      putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                      putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
+                  }
+                  sr?.startListening(i)
+              }
+
+              private fun handleCommand(raw: String) {
+                  val l = raw.lowercase(Locale.getDefault())
+                  tvTranscript.text = "You: $raw"
+
+                  val isCall = listOf("call", "phone", "dial", "कॉल", "फोन", "फ़ोन", "लगा").any { l.contains(it) }
+                  val isDown = listOf("scroll down", "next", "niche", "नीचे", "स्क्रॉल", "अगला", "आगे").any { l.contains(it) }
+                  val isUp = listOf("scroll up", "previous", "upar", "ऊपर", "पिछला", "पीछे").any { l.contains(it) }
+                  val isMedia = listOf("play", "pause", "ruko", "stop", "प्ले", "पॉज", "पॉज़", "रुको", "रोको", "बंद", "चलाओ").any { l.contains(it) }
+                  val isYt = listOf("youtube", "you tube", "यूट्यूब", "यू ट्यूब").any { l.contains(it) }
+                  val isWa = listOf("whatsapp", "whats app", "व्हाट्सएप", "वाट्सएप", "मैसेज").any { l.contains(it) }
+
+                  when {
+                      isCall -> {
+                          val num = Regex("""\+?\d[\d\s-]{6,}""").find(raw)?.value?.replace(" ", "")
+                          if (num != null) {
+                              placeCall(num)
+                              reply("Calling $num...")
+                          } else {
+                              val found = findContactNumber(raw)
+                              if (found != null) {
+                                  placeCall(found.second)
+                                  reply("Calling ${found.first}...")
+                              } else {
+                                  startActivity(Intent(Intent.ACTION_DIAL))
+                                  reply("Dialer khol diya hai. Contact ka naam ya number bolein.")
+                              }
+                          }
+                      }
+                      isDown -> scrollYouTube("down")
+                      isUp -> scrollYouTube("up")
+                      isMedia -> toggleMediaPlayPause()
+                      isYt -> {
+                          val yt = packageManager.getLaunchIntentForPackage("com.google.android.youtube")
+                          if (yt != null) startActivity(yt)
+                          else startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com")))
+                          reply("YouTube open kar diya.")
+                      }
+                      isWa -> {
+                          val wa = packageManager.getLaunchIntentForPackage("com.whatsapp")
+                              ?: packageManager.getLaunchIntentForPackage("com.whatsapp.w4b")
+                          if (wa != null) {
+                              startActivity(wa)
+                              reply("WhatsApp open kar diya.")
+                          } else {
+                              reply("WhatsApp app nahi mila.")
+                          }
+                      }
+                      else -> reply("Haan boss! Bolein: 'YouTube kholo', 'Scroll down', 'Play pause', ya 'Call lagao'.")
+                  }
+              }
+
+              private fun scrollYouTube(direction: String) {
+                  val s = JamalAccessibilityService.instance
+                  if (s != null) {
+                      if (direction == "down") s.scrollDown() else s.scrollUp()
+                      reply(if (direction == "down") "Neeche scroll kar diya." else "Upar scroll kar diya.")
+                  } else {
+                      reply("Pehle Accessibility ON karein.")
+                  }
+              }
+
+              private fun toggleMediaPlayPause() {
+                  val a = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                  a.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
+                  a.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
+                  reply("Play pause kar diya.")
+              }
+
+              private fun placeCall(number: String) {
+                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
+                      startActivity(Intent(Intent.ACTION_CALL, Uri.parse("tel:$number")))
+                  } else {
+                      Toast.makeText(this, "Call permission allow karein", Toast.LENGTH_SHORT).show()
+                  }
+              }
+
+              private fun findContactNumber(command: String): Pair<String, String>? {
+                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return null
+                  val lc = command.lowercase(Locale.getDefault())
+                  contentResolver.query(
+                      ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                      arrayOf(
+                          ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                          ContactsContract.CommonDataKinds.Phone.NUMBER
+                      ), null, null, null
+                  )?.use { c ->
+                      while (c.moveToNext()) {
+                          val n = c.getString(0) ?: continue
+                          val p = c.getString(1) ?: continue
+                          if (lc.contains(n.lowercase(Locale.getDefault()))) return Pair(n, p)
+                      }
+                  }
+                  return null
+              }
+
+              private fun reply(m: String) { tvTranscript.text = "${tvTranscript.text}\nJamal: $m"; speak(m) }
+              private fun speak(t: String) { tts?.speak(t, TextToSpeech.QUEUE_FLUSH, null, "jamal_tts") }
+              override fun onInit(s: Int) { if (s == TextToSpeech.SUCCESS) tts?.language = Locale("hi", "IN") }
+              override fun onDestroy() { tts?.stop(); tts?.shutdown(); sr?.destroy(); super.onDestroy() }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/jamal/aiagent/JamalNotificationListener.kt
+          package com.jamal.aiagent
+
+          import android.app.Notification
+          import android.app.RemoteInput
+          import android.content.Intent
+          import android.os.Bundle
+          import android.service.notification.NotificationListenerService
+          import android.service.notification.StatusBarNotification
+          import android.speech.tts.TextToSpeech
+          import java.util.Locale
+
+          class JamalNotificationListener : NotificationListenerService(), TextToSpeech.OnInitListener {
+              private var tts: TextToSpeech? = null
+
+              override fun onCreate() { super.onCreate(); tts = TextToSpeech(this, this) }
+              override fun onInit(s: Int) { if (s == TextToSpeech.SUCCESS) tts?.language = Locale("hi", "IN") }
+
+              override fun onNotificationPosted(sbn: StatusBarNotification) {
+                  val pkg = sbn.packageName
+                  if (pkg != "com.whatsapp" && pkg != "com.whatsapp.w4b") return
+
+                  val e = sbn.notification.extras ?: return
+                  val sender = e.getString(Notification.EXTRA_TITLE) ?: return
+                  val text = e.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: return
+
+                  val prefs = getSharedPreferences("jamal_prefs", MODE_PRIVATE)
+
+                  if (prefs.getBoolean("wa_voice_read", true)) {
+                      tts?.speak("$sender ka WhatsApp message: $text", TextToSpeech.QUEUE_ADD, null, "wa_${System.currentTimeMillis()}")
+                  }
+
+                  if (!prefs.getBoolean("auto_reply", true)) return
+
+                  val replyText = "Hey! Jamal AI hoon, aapka message mil gaya. Abhi free hoke reply karta hoon."
+                  sbn.notification.actions?.forEach { action ->
+                      val ri = action.remoteInputs ?: return@forEach
+                      val i = Intent(); val b = Bundle()
+                      for (r in ri) b.putCharSequence(r.resultKey, replyText)
+                      RemoteInput.addResultsToIntent(ri, i, b)
+                      try { action.actionIntent.send(this, 0, i) } catch (_: Exception) {}
+                  }
+              }
+
+              override fun onDestroy() { tts?.stop(); tts?.shutdown(); super.onDestroy() }
+          }
+          EOF
+
           gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: JamalAI-APK
+          name: JamalAI-APK-v2
           path: project/JamalAI/app/build/outputs/apk/debug/app-debug.apk
